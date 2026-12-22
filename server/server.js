@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import pool from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import readingRoutes from "./routes/readingRoutes.js";
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ app.use(cors({
 
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/readings", readingRoutes);
 
 // Home route
 app.get("/", (req, res) => {
