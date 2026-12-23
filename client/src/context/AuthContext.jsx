@@ -1,19 +1,11 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
+import { useEffect, useState } from "react";
 import api from "../api/axios";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./authState";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore login session
   useEffect(() => {
     const restoreSession = async () => {
       const token = sessionStorage.getItem("token");
@@ -25,7 +17,6 @@ export const AuthProvider = ({ children }) => {
 
       try {
         const response = await api.get("/auth/profile");
-
         setUser(response.data.user);
       } catch {
         sessionStorage.removeItem("token");
@@ -54,24 +45,18 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  // Login
   const login = async (credentials) => {
     const response = await api.post(
       "/auth/login",
       credentials
     );
 
-    sessionStorage.setItem(
-      "token",
-      response.data.token
-    );
-
+    sessionStorage.setItem("token", response.data.token);
     setUser(response.data.user);
 
     return response.data;
   };
 
-  // Registration
   const register = async (userData) => {
     const response = await api.post(
       "/auth/register",
@@ -81,7 +66,6 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  // Logout
   const logout = () => {
     sessionStorage.removeItem("token");
     setUser(null);
@@ -100,9 +84,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-
-export const useAuth = () => {
-  return useContext(AuthContext);
 };
